@@ -1,6 +1,11 @@
-﻿using CounterStrikeSharp.API.Core;
+﻿using CounterStrikeSharp.API;
+using CounterStrikeSharp.API.Core;
 using CounterStrikeSharp.API.Core.Attributes;
+using CounterStrikeSharp.API.Core.Attributes.Registration;
 using CounterStrikeSharp.API.Core.Capabilities;
+using CounterStrikeSharp.API.Modules.Commands;
+using CounterStrikeSharp.API.Modules.Entities;
+using System.Numerics;
 
 namespace SharedTypesTest;
 
@@ -24,14 +29,32 @@ public class SharedTypesTest : BasePlugin
         api = new CTestApi();
         Capabilities.RegisterPluginCapability(TestCapability, () => api);
 
-        AddCommand("css_coretest", "Prints the Core plugins saved testTime.", (player, info) =>
-        {
-            if (player == null) { return; }
-            player.PrintToChat($"testTime - Core: {api.GetTestTime().ToString()}");
-        });
+        api.SetHashCode();
     }
 
-    public override void Unload(bool hotReload)
+    [ConsoleCommand("css_corehash", "Prints the Core plugins saved testHash.")]
+    public void OnCoreHashCommand(CCSPlayerController? player, CommandInfo info)
     {
+        if (player == null || api == null) { return; }
+        player.PrintToChat($"testHash - Core: {api.GetTestHash().ToString()}");
+    }
+
+    [ConsoleCommand("css_corechar", "Prints the Core plugins saved testChar.")]
+    public void OnCoreCharCommand(CCSPlayerController? player, CommandInfo info)
+    {
+        if (player == null || api == null) { return; }
+        if (info.ArgCount != 0)
+        {
+            String newChar = info.GetArg(1);
+            api.SetTestChar(newChar[0]);
+        }
+        player.PrintToChat($"testChar - Core: {api.GetTestChar()}");
+    }
+    
+    [ConsoleCommand("css_coretest", "Prints the Core plugins saved testTime.")]
+    public void OnCoreTestCommand(CCSPlayerController? player, CommandInfo info)
+    {
+        if (player == null || api == null) { return; }
+        player.PrintToChat($"testTime - Core: {api.GetTestTime().ToString()}");
     }
 }
