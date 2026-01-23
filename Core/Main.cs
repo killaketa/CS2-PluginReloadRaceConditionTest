@@ -20,14 +20,16 @@ public class SharedTypesTest : BasePlugin
     // Plugin capabilities are similar to player capabilities, but they are not tied to a player, and are just generic APIs
     // that are exposed by a plugin. In this case, we expose a balance service, which is used to clear all balances.
     public ITestApi? api;
-    public static PluginCapability<ITestApi> TestCapability { get; } = new("kapi:stypes_test");
+    public static PluginCapability<ITestApi> TestPluginCapability { get; } = new("kapi:stypes_test");
+    public static PlayerCapability<ITestPlayerApi> TestPlayerCapability { get; } = new("kapi:stypes_playertest");
 
 
     public override void Load(bool hotReload)
     {
         // Register the capability implementations here. Note that plugins don't need to register an implementation if it is already implemented in another plugin.
         api = new CTestApi();
-        Capabilities.RegisterPluginCapability(TestCapability, () => api);
+        Capabilities.RegisterPluginCapability(TestPluginCapability, () => api);
+        Capabilities.RegisterPlayerCapability(TestPlayerCapability, (player) => new CTestPlayerApi(player));
 
         api.SetHashCode();
     }
@@ -56,5 +58,14 @@ public class SharedTypesTest : BasePlugin
     {
         if (player == null || api == null) { return; }
         player.PrintToChat($"testTime - Core: {api.GetTestTime().ToString()}");
+    }
+
+    [ConsoleCommand("css_coreptest", "Prints the Core plugins player saved testTime. (PlayerCapability)")]
+    public void OnCorePlayerTestCommand(CCSPlayerController? player, CommandInfo info)
+    {
+        if (player == null) { return; }
+        var playerSupplier = TestPlayerCapability.Get(player);
+        if (playerSupplier == null) { return; }
+        player.PrintToChat($"testPlayerTime - Core: {playerSupplier.GetTestTime().ToString()}");
     }
 }

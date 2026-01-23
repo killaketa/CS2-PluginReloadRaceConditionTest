@@ -13,11 +13,12 @@ public class Main : BasePlugin
     public override string ModuleDescription => "A test external plugin using the Core API for testing a bug in SharedTypes.";
 
     public ITestApi? extApi;
-    public static PluginCapability<ITestApi> TestCapability { get; } = new("kapi:stypes_test");
+    public static PluginCapability<ITestApi> TestPluginCapability { get; } = new("kapi:stypes_test");
+    public static PlayerCapability<ITestPlayerApi> TestPlayerCapability { get; } = new("kapi:stypes_playertest");
 
     public override void OnAllPluginsLoaded(bool hotReload)
     {
-        extApi = TestCapability.Get();
+        extApi = TestPluginCapability.Get();
     }
 
 
@@ -45,5 +46,14 @@ public class Main : BasePlugin
     {
         if (player == null || extApi == null) { return; }
         player.PrintToChat($"testTime - External: {extApi.GetTestTime().ToString()}");
+    }
+
+    [ConsoleCommand("css_extptest", "Prints the External plugins player saved testTime. (PlayerCapability)")]
+    public void OnCorePlayerTestCommand(CCSPlayerController? player, CommandInfo info)
+    {
+        if (player == null) { return; }
+        var playerSupplier = TestPlayerCapability.Get(player);
+        if (playerSupplier == null) { return; }
+        player.PrintToChat($"testPlayerTime - External: {playerSupplier.GetTestTime().ToString()}");
     }
 }
